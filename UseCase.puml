@@ -1,48 +1,55 @@
-@startuml "Admin Boutique"
+@startuml
 
 left to right direction
 
-actor "Admin Boutique" as A
-actor "Charger vente" as cv
+skinparam packageStyle rectangle
+skinparam Monochrome true
 
-rectangle "Vente / POS" {
+actor "Chargé de Vente" as CV
+rectangle "StoreManager Pro (Ventes & Dettes)" {
+     usecase "Se connecter" as SCN
 
-    usecase "consulter les  statistiques" as LS
-    usecase "consulter  encaissements" as VE
-    usecase "Voir en cours clients total" as VECT
-    usecase "Voir commandes enregistrées" as VCE
+    usecase "Effectuer une nouvelle vente" as UC1
+    usecase "Consulter le registre général des ventes" as UC2
+    usecase "Consulter l'historique des ventes" as UC3
+    usecase "Consulter le registre des dettes actives" as UC4
+    usecase "Rechercher un client débiteur" as UC5
+    usecase "Se déconnecter" as UC6
+    usecase "Sélectionner un client" as SC
+    usecase "Ajouter des articles au panier" as AP
+    usecase "Choisir le mode de règlement" as MR
+    usecase "Accorder un crédit / une avance" as AC
+    usecase "Consulter le détail des lignes de vente" as DLV
 
-    usecase "Enregistrer vente" as EV
-    usecase "Sélectionner client" as SC
-    usecase "Ajouter un produit" as AA
-    usecase "Sélectionner produit" as SA
-    usecase "Saisir quantité" as SQ
+    usecase "Consulter les articles" as CA
+    usecase "Consulter l'historique des paiements" as HP
+    usecase "Enregistrer un remboursement" as RC
+    
+  
+    
 
-    usecase "Sélectionner mode règlement" as SMR
-    usecase "Saisir montant versement" as SMV
+    CV --> UC1
+    CV --> UC2
+    CV --> UC3
+    CV --> UC4
+    CV --> UC5
+    CV --> UC6
 
-    usecase "Lister commandes" as LC
-    usecase " voir la liste des ligne de commandes" as VL
+    UC1 ..> SC : <<include>>
+    UC1 ..> AP : <<include>>
+    UC1 ..> MR : <<include>>
+
+    UC1 <.. AC: <<extend>>
+
+    UC2 <..  DLV : <<extend>>
+    UC4 <.. CA : <<extend>>
+    UC4 <..HP : <<extend>>
+    UC4 <..RC : <<extend>>
+    CV --> SCN
 }
-
-cv --> LS
-cv --> EV
-cv --> LC
-
-EV ..> SC : <<include>>
-EV ..> AA : <<include>>
-EV ..> SMR : <<include>>
-EV ..> SMV : <<include>>
-
-AA ..> SA : <<include>>
-AA ..> SQ : <<include>>
-
-VE ..> LS : <<extend>>
-VECT ..> LS : <<extend>>
-VCE ..> LS : <<extend>>
-
-VL ..> LC : <<extend>>
-
-A ..|> cv
-
 @enduml
+
+
+
+
+
