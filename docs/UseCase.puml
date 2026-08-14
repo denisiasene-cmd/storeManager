@@ -1,0 +1,63 @@
+@startuml
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam Monochrome true
+
+actor "Chargé de Vente" as CV
+rectangle "StoreManager Pro (Ventes & Dettes)" {
+    ' usecase "Se connecter" as SCN
+
+    usecase "Effectuer une nouvelle vente" as UC1
+    usecase "Consulter le registre général des ventes" as UC2
+    usecase "Consulter l'historique des ventes" as UC3
+    usecase "Consulter le registre des dettes actives" as UC4
+    usecase "Rechercher un client débiteur" as UC5
+    usecase "Se déconnecter" as UC6
+    usecase "Sélectionner un client" as SC
+    usecase "Ajouter des articles au panier" as AP
+    usecase "Choisir le mode de règlement" as MR
+    usecase "Accorder un crédit / une avance" as AC
+    usecase "Consulter le détail des lignes de vente" as DLV
+
+    usecase "Consulter les articles" as CA
+    usecase "Consulter l'historique des paiements" as HP
+    usecase "Enregistrer un remboursement" as RC
+    
+  
+    
+
+    CV --> UC1
+    CV --> UC2
+    CV --> UC3
+    CV --> UC4
+    CV --> UC5
+    CV --> UC6
+
+    UC1 ..> SC : <<include>>
+    UC1 ..> AP : <<include>>
+    UC1 ..> MR : <<include>>
+
+    UC1 <.. AC: <<extend>>
+
+    UC2 <..  DLV : <<extend>>
+    UC4 <.. CA : <<extend>>
+    UC4 <..HP : <<extend>>
+    UC4 <..RC : <<extend>>
+
+    ' SC ..>SCN : <<include>>
+    ' AP ..>SCN : <<include>>
+    ' MR ..>SCN : <<include>>
+    ' AC ..>SCN : <<include>>
+    ' DLV ..>SCN : <<include>>
+    ' CA ..>SCN : <<include>>
+    ' HP ..>SCN : <<include>>
+    ' RC ..>SCN : <<include>>    
+}
+@enduml
+
+
+
+
+

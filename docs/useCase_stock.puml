@@ -1,0 +1,60 @@
+@startuml
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam Monochrome true
+
+actor "Chargé de Stock" as CS
+rectangle "StoreManager Pro (approvisionnement & (produits & tiers))" {
+    usecase "Se connecter" as SCN
+
+    usecase "consulter listes des bordeaux " as CLB
+    usecase "historique des lignes de commandes" as HLC
+    usecase "valider la reception en stock" as VRS
+    usecase "listes des produits en receptions" as LPR
+    usecase "consulter la gestions des produits" as GP
+    
+    usecase "consulter la gestions des clients" as GC
+    usecase "consulter la gestions des fournisseurs" as GF
+
+    usecase "enregister un produit" as EP
+    usecase "lister les catalogues courants" as LC
+    usecase "ajouter un client" as AC
+
+    usecase "consulter la liste du reperatoire client " as CR
+    usecase "creer un fournisseur" as CF
+    usecase "lister le repertoire fournisseurs" as RF
+    usecase "Se déconnecter" as SD
+    
+  
+    CS --> CLB
+    CS --> HLC
+    CS --> VRS
+    CS --> LPR
+
+    CS --> GP
+    CS --> GC
+    CS --> GF
+    CS --> SD
+
+    GP <.. EP : <<extend>>
+    GP <..LC : <<extend>>
+    GF <..CF : <<extend>>
+    GF <..RF : <<extend>>
+    GC <..AC : <<extend>>
+    GC <..CR : <<extend>>
+
+    ' CLB ..>SCN : <<include>>
+    ' HLC ..>SCN : <<include>>
+    ' VRS ..>SCN : <<include>>
+    ' LPR ..>SCN : <<include>>
+
+    ' EP ..>SCN : <<include>>
+    ' LC ..>SCN : <<include>>
+    ' CF ..>SCN : <<include>>
+    ' RF ..>SCN : <<include>>
+    ' AC ..>SCN : <<include>>
+    ' CR ..>SCN : <<include>>  
+}
+@enduml

@@ -1,0 +1,48 @@
+@startuml "Admin Boutique"
+
+left to right direction
+
+actor "Admin Boutique" as A
+actor "Charger vente" as cv
+
+rectangle "Vente / POS" {
+
+    usecase "consulter les  statistiques" as LS
+    usecase "consulter  encaissements" as VE
+    usecase "Voir en cours clients total" as VECT
+    usecase "Voir commandes enregistrées" as VCE
+
+    usecase "Enregistrer vente" as EV
+    usecase "Sélectionner client" as SC
+    usecase "Ajouter un produit" as AA
+    usecase "Sélectionner produit" as SA
+    usecase "Saisir quantité" as SQ
+
+    usecase "Sélectionner mode règlement" as SMR
+    usecase "Saisir montant versement" as SMV
+
+    usecase "Lister commandes" as LC
+    usecase " voir la liste des ligne de commandes" as VL
+}
+
+cv --> LS
+cv --> EV
+cv --> LC
+
+EV ..> SC : <<include>>
+EV ..> AA : <<include>>
+EV ..> SMR : <<include>>
+EV ..> SMV : <<include>>
+
+AA ..> SA : <<include>>
+AA ..> SQ : <<include>>
+
+VE ..> LS : <<extend>>
+VECT ..> LS : <<extend>>
+VCE ..> LS : <<extend>>
+
+VL ..> LC : <<extend>>
+
+A ..|> cv
+
+@enduml

@@ -1,0 +1,90 @@
+@startuml
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+skinparam Monochrome true
+
+
+
+class Produit {
+    - id : int
+    - nom : string
+    - prixAchat : float
+    - prixVente : float
+    - quantiteStock : int
+}
+
+class Client {
+    - id : int
+    - nom : string
+    - prenom : string
+    - telephone : string
+    -email :string
+    -password :string 
+}
+
+class Fournisseur {
+    - id : int
+    - nomEntreprise : string
+    - telephone : string
+    -email :string
+    -password :string 
+}
+
+class Commande {
+    - id : int
+    - dateCommande : Date
+    - total : float
+    - modeReglement : string
+}
+
+class LigneCommande {
+    - id : int
+    - quantite : int
+    - prixVente : float
+  
+}
+
+class Dette {
+    - id : int
+    - montantInitial : float
+    - montantRestant : float
+    - dateCreation : Date
+    - dateEcheance : Date
+}
+
+class Paiement {
+    - id : int
+    - montant : float
+    - datePaiement : Date
+    - modePaiement : string
+}
+
+class Approvisionnement {
+    - id : int
+    - reference : string
+    - dateApprovisionnement : Date
+    - total : float
+    - statut : string
+}
+
+
+
+Client "1" -- "0..*" Commande 
+
+Commande "1" -- "1..*" LigneCommande 
+
+LigneCommande "*" -- "1" Produit 
+
+Client "1" -- "0..*" Dette 
+
+Dette "1" -- "0..*" Paiement 
+
+Fournisseur "1" -- "0..*" Approvisionnement
+
+Approvisionnement "*" -- "1" Produit 
+
+Produit "*" -- "1" Fournisseur 
+
+@enduml

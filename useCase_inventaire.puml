@@ -1,0 +1,44 @@
+@startuml
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam Monochrome true
+
+actor "inventaire" as IV
+rectangle "StoreManager Pro (approvisionnement & (produits & tiers))" {
+    usecase "Se connecter" as SCN
+
+    usecase "consulter historique des produits" as CH
+    usecase "consulter la gestions des produits" as GP1
+    usecase "consulter la gestions des clients" as GC1
+    usecase "consulter la gestions des fournisseurs" as GF1
+
+    usecase "enregister un produit" as EP1
+    usecase "lister les catalogues courants" as LC1
+    usecase "ajouter un client" as AC1
+
+    usecase "consulter la liste du reperatoire client " as CR1
+    usecase "creer un fournisseur" as CF1
+    usecase "lister le repertoire fournisseurs" as RF1
+    usecase "Se déconnecter" as SD1
+
+    IV --> CH
+    IV --> GP1
+    IV --> GC1
+    IV --> GF1
+    IV --> SD1
+
+    GP1 <.. EP1 : <<extend>>
+    GP1 <..LC1 : <<extend>>
+    GF1 <..CF1 : <<extend>>
+    GF1 <..RF1 : <<extend>>
+    GC1 <..AC1 : <<extend>>
+    GC1 <..CR1 : <<extend>>
+    IV ..>SCN : <<include>>
+  
+   
+ }
+ @enduml
+
+

@@ -1,0 +1,65 @@
+
+@startuml
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam Monochrome true
+
+actor "Admin" as AD
+rectangle "StoreManager Pro (approvisionnement & (produits & tiers))" {
+    ' usecase "Se connecter" as SCN
+
+    usecase "consulter tableau de bord" as CT
+    usecase "lister les ventes recentes" as LV
+    usecase "consulter les dettes du jour" as CD
+    usecase "ruptures et alertes de stock" as RS
+    usecase "consulter les livraisions du jour " as CL
+    usecase "consulter la liste des clients debiteurs " as CLD
+    usecase "consulter le solde des fourniseurs  " as GSF
+    usecase "Se déconnecter" as SD
+
+    usecase "ventes comptant" as VC
+    usecase "valeur stock" as VS
+    usecase "dettes recuperer" as DR
+    usecase "taux de recouvrement " as TR
+    usecase "volume approvionner " as VA
+    usecase "panier moyenne " as PM
+    usecase "flux de ventes recentes " as FV
+    usecase "liste des dettes recouvrir aujourd'hui" as LDR
+    usecase "rupture et stock critique" as RSC
+    usecase "liste approvisionnement attendu aujoudh'hui" as LA
+    usecase "liste des clients avec dettes en cours" as LCC
+    usecase "solde fournisseurs" as SF
+
+    
+AD --> CT 
+AD --> CD 
+AD --> LV 
+AD --> RS 
+AD --> CL 
+AD --> CLD 
+AD --> GSF 
+AD --> SD
+
+CT <.. VC : <<extend>>
+CT <..VS : <<extend>>
+CT <..DR : <<extend>>
+CT <..TR : <<extend>>
+CT <..VA : <<extend>>
+CT <..PM : <<extend>>
+
+LV <..FV : <<extend>>
+CD <..LDR : <<extend>>
+RS <..RSC : <<extend>>
+CL <..LA : <<extend>>
+CLD<..LCC : <<extend>>
+GSF<..SF : <<extend>>
+
+}
+ @enduml
+
+
+
+
+
