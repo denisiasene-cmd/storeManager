@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Core;
+namespace Src\Core;
 
 use PDO;
 use PDOException;
@@ -14,7 +14,6 @@ class Database
     private function __construct()
     {
         try {
-         
             $this->connection = new PDO(
                 "pgsql:host=localhost;port=5432;dbname=store_manager",
                 "postgres",
@@ -27,14 +26,13 @@ class Database
             );
 
         } catch (PDOException $e) {
-
             $this->connection = $this->connectSQLite();
         }
     }
 
     private function connectSQLite(): PDO
     {
-        $path = dirname(__DIR__, 2) . "/erp.db";
+        $path = __DIR__ . "/database/erp.db";
 
         $pdo = new PDO("sqlite:" . $path);
 
@@ -42,6 +40,8 @@ class Database
             PDO::ATTR_ERRMODE,
             PDO::ERRMODE_EXCEPTION
         );
+
+        $pdo->exec('PRAGMA foreign_keys = ON;');
 
         return $pdo;
     }

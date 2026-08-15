@@ -97,3 +97,12 @@ public function getNom(): string
 {
     return $this->nom;
 }
+
+Pourquoi j'ai pris la décision de supprimer et recréer tous mes tableaux :
+
+Pendant mes manipulations sur le terminal, je me suis retrouvé face à un blocage invisible : la base de données refusait mes nouvelles insertions à cause de conflits d'historiques. Pour assainir l'environnement de développement avant d'attaquer la Phase 2, j'ai volontairement intégré des clauses `DROP TABLE IF EXISTS ... CASCADE` au début de mes scripts pour les raisons suivantes :
+Élimination des résidus structurels :** Mes premiers essais contenaient de vieilles colonnes (comme `prix_vente`) qui n'étaient plus synchronisées avec notre nouvelle nomenclature officielle (`prix_vendeur`). Supprimer les tables a permis de nettoyer l'ancien squelette pour reconstruire à neuf.
+*   **Réinitialisation des compteurs automatiques (ID) :** Sous PostgreSQL et SQLite, les colonnes incrémentales (`SERIAL` et `AUTOINCREMENT`) gardent en mémoire les numéros des lignes supprimées. Cela provoquait des collisions de clés primaires lors de l'injection du jeu d'essai. La purge complète a remis tous les compteurs d'identifiants à zéro.
+*Désactivation temporaire des verrous relationnels :** En SQL, on ne peut pas modifier ou écraser une table parente si elle est liée à une table enfant par une clé étrangère. L'utilisation du mot-clé `CASCADE` a permis de briser proprement ces liaisons complexes pour réinjecter les données dans l'ordre parfait.
+
+Cette décision a été le déclencheur qui a permis de débloquer le terminal et de valider à 100 % le stockage de secours.
