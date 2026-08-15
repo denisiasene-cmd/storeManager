@@ -105,4 +105,49 @@ Pendant mes manipulations sur le terminal, je me suis retrouvé face à un bloca
 *   **Réinitialisation des compteurs automatiques (ID) :** Sous PostgreSQL et SQLite, les colonnes incrémentales (`SERIAL` et `AUTOINCREMENT`) gardent en mémoire les numéros des lignes supprimées. Cela provoquait des collisions de clés primaires lors de l'injection du jeu d'essai. La purge complète a remis tous les compteurs d'identifiants à zéro.
 *Désactivation temporaire des verrous relationnels :** En SQL, on ne peut pas modifier ou écraser une table parente si elle est liée à une table enfant par une clé étrangère. L'utilisation du mot-clé `CASCADE` a permis de briser proprement ces liaisons complexes pour réinjecter les données dans l'ordre parfait.
 
-Cette décision a été le déclencheur qui a permis de débloquer le terminal et de valider à 100 % le stockage de secours.
+
+
+
+Pour éviter de mélanger mon code PHP avec mon code SQL, j'ai créé trois fichiers différents. Chaque fichier s'occupe d'une seule table.
+
+ProduitRepository
+Il s'occupe uniquement de la table **produits** :
+
+ Je calcul la valeur en argent de tout mon stock.
+
+ Je compte combien de modèles différents je vends.
+
+ J'affiche la liste de mes articles de A à Z.
+
+ Je gère la barre de recherche et la création de nouveaux articles.
+
+### 2️⃣ Mon `ClientRepository`
+Il s'occupe uniquement de la table 
+
+clients
+ Je liste tous mes acheteurs pour mon menu déroulant.
+
+ Je retrouve un client directement grâce à son numéro de téléphone.
+
+ J'enregistre les nouveaux clients avec leur limite de crédit.
+
+ Mon FournisseurRepository
+Il s'occupe uniquement de la table 
+
+fournisseurs
+ Je liste mes grossistes pour savoir chez qui j'achète mes marchandises.
+
+ J'ajoute de nouveaux partenaires commerciaux dans le système.
+
+Pour m'éviter de répéter le même code PDO partout, j'ai écrit 4 fonctions magiques dans ma classe `Database`. Elles s'occupent de tout sécuriser et de tout exécuter à ma place :
+
+`query()`
+
+ : Je l'utilise pour lire des données simples sans formulaire. Elle me renvoie soit une seule ligne (comme un total), soit toute la liste.
+
+`prepare()`
+
+ : C'est le garde du corps. Elle nettoie mes données pour bloquer définitivement les pirates informatiques (les injections SQL).
+`executeQuery()`
+* : C'est le mélange entre sécurité et lecture. Je l'utilise pour chercher une information précise venant d'un formulaire (comme un numéro de téléphone).
+* **`executeUpdate()`** : Je l'utilise uniquement pour modifier la base de données (les `INSERT` et les `UPDATE`). Elle me renvoie le chiffre `1` pour me prouver que l'action a réussi.

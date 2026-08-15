@@ -1,6 +1,6 @@
 <?php
 
-namespace Src\Core;
+namespace src\core;
 
 use PDO;
 use PDOException;
@@ -25,6 +25,11 @@ class Database
                 PDO::ERRMODE_EXCEPTION
             );
 
+            $this->connection->setAttribute(
+                PDO::ATTR_DEFAULT_FETCH_MODE,
+                PDO::FETCH_ASSOC
+            );
+
         } catch (PDOException $e) {
             $this->connection = $this->connectSQLite();
         }
@@ -39,6 +44,11 @@ class Database
         $pdo->setAttribute(
             PDO::ATTR_ERRMODE,
             PDO::ERRMODE_EXCEPTION
+        );
+
+        $pdo->setAttribute(
+            PDO::ATTR_DEFAULT_FETCH_MODE,
+            PDO::FETCH_ASSOC
         );
 
         $pdo->exec('PRAGMA foreign_keys = ON;');
@@ -58,5 +68,43 @@ class Database
     public function getConnection(): PDO
     {
         return $this->connection;
+    }
+
+    public function query(string $sql, bool $single = true): array
+    {
+        $query = $this->connection->query($sql);
+
+        return $single
+            ? $query->fetch()
+            : $query->fetchAll();
+    }
+
+    public function prepare(string $sql, array $datas)
+    {
+        $statement = $this->connection->prepare($sql);
+        $statement->execute($datas);
+
+        return $statement;
+    }
+
+    public function executeQuery(
+        string $sql,
+        array $datas,
+        bool $single = true
+    ): array {
+        $statement = $this->prepare($sql, $datas);
+
+        return $single
+            ? $statement->fetch()
+            : $statement->fetchAll();
+    }
+
+    public function executeUpdate(
+        string $sql,
+        array $datas
+    ): int {
+        $statement = $this->prepare($sql, $datas);
+
+        return $statement->rowCount();
     }
 }

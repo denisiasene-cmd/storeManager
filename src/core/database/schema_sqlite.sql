@@ -125,24 +125,3 @@ CREATE TABLE ligne_approvisionnements (
     CHECK (quantite > 0),
     CHECK (prix_achat >= 0)
 );
-
-INSERT INTO roles (nom) VALUES ('Admin'), ('Vente'), ('Stock'), ('Inventaire');
-INSERT INTO personnels (nom_complet, email, mot_de_passe, id_role) VALUES ('Amadou Diop', 'admin@store.sn', 'sene', 1);
-INSERT INTO fournisseurs (nom_entreprise, telephone, email, password) VALUES ('Grossiste Sénégal S.A.', '771234567', 'contact@grossiste.sn', 'fourn123');
-
-INSERT INTO produits (nom, prix_achat, prix_vendeur, quantite_stock, id_fournisseur) VALUES 
-('Bidon d''huile 5L', 6000, 8000, 5, 1),
-('Carton de lait', 11000, 15000, 40, 1),
-('Carton de savon', 9000, 12000, 3, 1),
-('Huile de palme 1L', 1500, 2000, 0, 1), 
-('Paquet de sucre 1kg', 1100, 1500, 200, 1),
-('Sac de riz 50kg', 20000, 25000, 100, 1);
-
-INSERT INTO clients (nom, prenom, telephone, email, password, limite_credit) VALUES 
-('Cisse', 'Awa', '778901234', 'awa.cisse@email.com', 'client123', 150000.00);
-
-INSERT INTO approvisionnements (id, reference, date_approvisionnement, total, statut, id_fournisseur, id_personnel) VALUES 
-(1, 'BL-2026-001', '2026-08-15', 200000.00, 'Livré', 1, 1);
-
-INSERT INTO ligne_approvisionnements (quantite, prix_achat, id_approvisionnement, id_produit) VALUES 
-(10, 20000.00, 1, 6);

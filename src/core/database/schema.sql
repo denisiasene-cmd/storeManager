@@ -45,7 +45,7 @@ CREATE TABLE produits (
     id SERIAL PRIMARY KEY,
     nom VARCHAR(150) NOT NULL,
     prix_achat NUMERIC(12, 2) NOT NULL CHECK (prix_achat >= 0),
-    prix_vendeur NUMERIC(12, 2) NOT NULL CHECK (prix_vendeur >= 0), -- Changé en prix_vendeur !
+    prix_vendeur NUMERIC(12, 2) NOT NULL CHECK (prix_vendeur >= 0), 
     quantite_stock INT NOT NULL DEFAULT 0 CHECK (quantite_stock >= 0),
     id_fournisseur INT NOT NULL REFERENCES fournisseurs(id)
 );
@@ -115,6 +115,10 @@ INSERT INTO produits (nom, prix_achat, prix_vendeur, quantite_stock, id_fourniss
 ('Paquet de sucre 1kg', 1100, 1500, 200, 1),
 ('Sac de riz 50kg', 20000, 25000, 100, 1);
 
+ALTER TABLE commandes 
+ADD CONSTRAINT check_mode_reglement 
+CHECK (mode_reglement IN ('Orange Money', 'Wave', 'Cash'));
+
 INSERT INTO clients (nom, prenom, telephone, email, password, limite_credit) VALUES 
 ('Cisse', 'Awa', '778901234', 'awa.cisse@email.com', 'client123', 150000.00);
 
@@ -137,3 +141,4 @@ VALUES (:nom, :prenom, :telephone, :email, :password, :limite_credit);
 SELECT * FROM fournisseurs ORDER BY nom_entreprise ASC;
 INSERT INTO fournisseurs (nom_entreprise, telephone, email, password) 
 VALUES (:nom_entreprise, :telephone, :email, :password);
+
