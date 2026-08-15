@@ -39,13 +39,10 @@ CREATE TABLE produits (
     prix_vente NUMERIC(12, 2) NOT NULL,
     quantite_stock INT NOT NULL DEFAULT 0,
     id_fournisseur INT NOT NULL REFERENCES fournisseurs(id),
-
     CONSTRAINT chk_produit_prix_achat
         CHECK (prix_achat >= 0),
-
     CONSTRAINT chk_produit_prix_vente
         CHECK (prix_vente >= 0),
-
     CONSTRAINT chk_produit_stock
         CHECK (quantite_stock >= 0)
 );
@@ -131,7 +128,7 @@ CREATE TABLE ligne_approvisionnements (
         CHECK (prix_achat >= 0)
 );
 
-INSERT INTO role (nom)
+INSERT INTO roles (nom)
 VALUES
     ('Admin'),
     ('Vente'),

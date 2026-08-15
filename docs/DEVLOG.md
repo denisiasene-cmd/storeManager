@@ -8,6 +8,7 @@ j'ai departager les diagrammes de useCase  et quatres fichier.puml et le diagram
 
 
 J'ai commencé par identifier les différentes tables nécessaires au fonctionnement de l'application ainsi que les relations entre elles. Ensuite, j'ai créé les scripts SQL permettant d'initialiser la base de données.
+
 Deux scripts ont été prévus :
  `schema.sql` pour PostgreSQL ;
  `schema_sqlite.sql` pour SQLite.
@@ -48,5 +49,51 @@ Pour résoudre ces difficultés, j'ai décomposé la classe `Database` en plusie
 Le fonctionnement du fallback est basé sur un bloc `try/catch`. PostgreSQL est essayé en premier et, en cas d'échec, SQLite est automatiquement utilisé.
 
 
+Cette phase consiste à créer les classes POO qui représentent les différentes tables de la base de données.
 
-  
+Les classes sont placées dans :
+
+src/Model/Entity/
+
+Les classes créées sont :
+
+- Role
+- Personnel
+- Client
+- Fournisseur
+- Produit
+- Commande
+- LigneCommande
+- Dette
+- Paiement
+- Approvisionnement
+- LigneApprovisionnement
+
+J'ai utilisé la méthode magique `__construct()` dans chaque classe afin d'initialiser les attributs de l'objet lors de sa création.
+
+Le constructeur est appelé automatiquement lorsque j'utilise `new`.
+
+Chaque classe possède son propre constructeur car chaque entité possède des attributs différents.
+
+Par exemple, la classe `Role` possède `id` et `nom`, tandis que la classe `Produit` possède `id`, `nom`, `prixAchat`, `prixVente`, `quantiteStock` et `fournisseur`.
+
+Le constructeur permet donc de créer directement un objet avec ses informations initialisées.
+
+Exemple : $role = new Role(1, "Admin");
+
+
+J'ai utilisé des méthodes `get` et `set` dans mes entités afin d'accéder et d'avoir la possibilite de modifier les attributs qui sont déclarés en `private`.
+
+Comme les attributs sont privés, ils ne peuvent pas être directement utilisés depuis l'extérieur de la classe.
+
+Les méthodes `get` permettent de récupérer la valeur d'un attribut.
+
+Exemple :
+
+```php
+private string $nom;
+
+public function getNom(): string
+{
+    return $this->nom;
+}

@@ -15,7 +15,7 @@ CREATE TABLE personnels (
     FOREIGN KEY (id_role) REFERENCES roles(id)
 );
 
-CREATE TABLE client (
+CREATE TABLE clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE client (
     limite_credit REAL DEFAULT 0.00
 );
 
-CREATE TABLE fournisseur (
+CREATE TABLE fournisseurs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_entreprise TEXT NOT NULL,
     telephone TEXT NOT NULL,
