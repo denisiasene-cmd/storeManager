@@ -8,39 +8,45 @@ j'ai departager les diagrammes de useCase  et quatres fichier.puml et le diagram
 
 
 J'ai commencé par identifier les différentes tables nécessaires au fonctionnement de l'application ainsi que les relations entre elles. Ensuite, j'ai créé les scripts SQL permettant d'initialiser la base de données.
-
 Deux scripts ont été prévus :
-
-* `schema.sql` pour PostgreSQL ;
-* `schema_sqlite.sql` pour SQLite.
-
+ `schema.sql` pour PostgreSQL ;
+ `schema_sqlite.sql` pour SQLite.
 J'ai également défini les clés primaires et les clés étrangères afin de représenter correctement les relations entre les tables. Des contraintes `NOT NULL` et `CHECK` ont également été ajoutées afin d'empêcher l'insertion de données invalides.
-
-### Problèmes rencontrés
-
 Pendant cette étape, j'ai rencontré plusieurs difficultés.
-
 La première difficulté concernait les différences de syntaxe entre PostgreSQL et SQLite. Certaines fonctionnalités utilisées dans PostgreSQL ne peuvent pas être écrites exactement de la même manière dans SQLite. Il a donc fallu adapter le script pour chaque système de gestion de base de données.
-
 J'ai également rencontré des problèmes avec les clés étrangères. Certaines tables dépendaient d'autres tables, ce qui m'a obligé à respecter un ordre précis lors de leur création. Une table qui contient une clé étrangère doit être créée après la table vers laquelle cette clé fait référence.
-
 Une autre difficulté concernait les contraintes `CHECK`. Il fallait bien définir les conditions autorisées afin d'éviter que des valeurs incohérentes soient enregistrées dans la base de données.
-
 J'ai aussi dû faire attention aux types de données utilisés, car certains types disponibles dans PostgreSQL ne sont pas directement équivalents dans SQLite. Cela m'a obligé à réfléchir à une structure compatible avec les deux systèmes.
-
 Enfin, plusieurs vérifications ont été nécessaires pour m'assurer que les relations entre les tables étaient correctes et que les scripts pouvaient être exécutés sans provoquer d'erreurs.
-
-
-
 Les contraintes `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` et `CHECK` ont été vérifiées afin de garantir l'intégrité des données.
-
 J'ai ensuite testé les scripts pour vérifier que les tables étaient correctement créées et que les relations entre elles fonctionnaient comme prévu.
-
-
-
 Cette étape m'a permis de mieux comprendre la conception d'une base de données relationnelle, notamment l'utilisation des clés primaires, des clés étrangères et des contraintes.
-
 J'ai également compris qu'un même modèle de données peut nécessiter des adaptations lorsqu'il doit fonctionner avec plusieurs SGBD. Cette étape m'a donc permis de mieux comprendre les différences entre PostgreSQL et SQLite et l'importance de tester les scripts SQL avant de poursuivre le développement de l'application.
+
+
+
+J'ai créé le fichier `src/core/database.php` afin de centraliser la gestion de la connexion à la base de données.
+La classe `database` utilise le pattern **Singleton** afin de garantir qu'une seule instance de la classe soit créée pendant l'exécution de l'application.
+La connexion à PostgreSQL est effectuée en priorité avec la base de données `store_manager`. Si la connexion PostgreSQL échoue, une exception `PDOException` est interceptée grâce à `try/catch` et l'application utilise automatiquement une base SQLite `erp.db`.
+J'ai également créé une méthode privée `connectSQLite()` afin de séparer la gestion de la connexion SQLite du reste du code.
+La méthode `getInstance()` permet de récupérer l'unique instance de `database`, tandis que `getConnection()` permet aux autres parties de l'application de récupérer la connexion PDO.
+J'ai rencontré plusieurs difficultés lors de la mise en place de cette classe.
+La première difficulté était de comprendre le fonctionnement du pattern Singleton. Il fallait comprendre pourquoi on utilise une propriété `static`, pourquoi le constructeur est `private` et pourquoi la méthode `getInstance()` est elle-même `static`.
+J'ai également eu des difficultés à comprendre la différence entre `self` et `$this`. J'ai compris que `self` permet de faire référence à la classe actuelle, tandis que `$this` représente l'objet actuel.
+Une autre difficulté concernait `?Database` dans la déclaration :
+```php
+private static ?database $instance = null;
+```
+J'ai dû comprendre que le `?` permet d'accepter soit un objet `database`, soit la valeur `null`. Cela permet d'initialiser l'instance à `null` avant sa première création.
+J'ai également dû comprendre le rôle de `use PDO` et `use PDOException`. `PDO` permet de communiquer avec la base de données et `PDOException` permet de gérer les erreurs liées à PDO.
+Enfin, j'ai rencontré des difficultés pour comprendre le fonctionnement du fallback SQLite et la construction du chemin vers le fichier `erp.db`.
+Pour résoudre ces difficultés, j'ai décomposé la classe `Database` en plusieurs responsabilités.
+ `getInstance()` gère le Singleton.
+ `__construct()` tente la connexion PostgreSQL.
+ `connectSQLite()` gère la connexion SQLite.
+ `getConnection()` permet de récupérer la connexion PDO.
+Le fonctionnement du fallback est basé sur un bloc `try/catch`. PostgreSQL est essayé en premier et, en cas d'échec, SQLite est automatiquement utilisé.
+
 
 
   

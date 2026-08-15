@@ -26,8 +26,6 @@ rectangle "StoreManager Pro (Ventes & Dettes)" {
     usecase "Enregistrer un remboursement" as RC
     
   
-    
-
     CV --> UC1
     CV --> UC2
     CV --> UC3
