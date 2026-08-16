@@ -40,7 +40,6 @@ class ClientRepository
         ]);
     }
 
-   
     public function findById(int $id): array|bool
     {
         $sql = "SELECT * FROM clients WHERE id = :id LIMIT 1";
