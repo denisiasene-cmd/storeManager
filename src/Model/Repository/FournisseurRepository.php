@@ -15,35 +15,26 @@ class FournisseurRepository
 
     public function getTotalFournisseur(): array
     {
-        $sql = "SELECT COUNT(*) AS total
-                FROM fournisseurs";
-
+        $sql = "SELECT COUNT(*) AS total FROM fournisseurs";
         return $this->database->query($sql);
     }
 
     public function getAllFournisseur(): array
     {
-        $sql = "SELECT *
-                FROM fournisseurs
-                ORDER BY nom_entreprise ASC";
-
+        $sql = "SELECT * FROM fournisseurs ORDER BY nom_entreprise ASC";
         return $this->database->query($sql, false);
     }
 
     public function createFournisseur(array $data): int
     {
-        $sql = "INSERT INTO fournisseurs
-                (nom_entreprise, telephone, adresse)
-                VALUES
-                (:nom_entreprise, :telephone, :adresse)";
+        $sql = "INSERT INTO fournisseurs (nom_entreprise, telephone, email, password)
+                VALUES (:nom_entreprise, :telephone, :email, :password)";
 
-        return $this->database->executeUpdate(
-            $sql,
-            [
-                ':nom_entreprise' => $data['nom_entreprise'],
-                ':telephone' => $data['telephone'],
-                ':adresse' => $data['adresse']
-            ]
-        );
+        return $this->database->executeUpdate($sql, [
+            ':nom_entreprise' => $data['nom_entreprise'],
+            ':telephone' => $data['telephone'],
+            ':email' => $data['email'],
+            ':password' => $data['password']
+        ]);
     }
 }
