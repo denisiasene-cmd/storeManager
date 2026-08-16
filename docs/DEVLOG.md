@@ -88,72 +88,17 @@ Comme les attributs sont privés, ils ne peuvent pas être directement utilisés
 
 Les méthodes `get` permettent de récupérer la valeur d'un attribut.
 
-Exemple :
+Pendant mes manipulations sur le terminal, je me suis retrouvé face à un blocage invisible : la base de données refusait mes nouvelles insertions à cause de conflits d'historiques. Pour assainir l'environnement de développement avant d'attaquer la Phase 2, j'ai volontairement intégré des clauses DROP TABLE IF EXISTS ... CASCADE au début de mes scripts pour les raisons suivantes :Élimination des résidus structurels : Mes premiers essais contenaient de vieilles colonnes comme prix_vente qui n'étaient plus synchronisées avec notre nouvelle nomenclature officielle prix_vendeur. Supprimer les tables a permis de nettoyer l'ancien squelette pour reconstruire à neuf.
 
-```php
-private string $nom;
+Désactivation temporaire des verrous relationnels : En SQL, on ne peut pas modifier ou écraser une table parente si elle est liée à une table enfant par une clé étrangère. L'utilisation du mot-clé CASCADE a permis de briser proprement ces liaisons complexes pour réinjecter les données dans l'ordre parfait.
+Pour éviter de mélanger mon code PHP avec mon code SQL, j'ai créé trois fichiers différents. Chaque fichier s'occupe d'une seule table.Mon ProduitRepositoryIl s'occupe uniquement de la table produits :Je calcule la valeur en argent de tout mon stock.Je compte combien de modèles différents je vends.J'affiche la liste de mes articles de A à Z.Je gère la barre de recherche et la création de nouveaux articles.Mon ClientRepositoryIl s'occupe uniquement de la table clients :Je liste tous mes acheteurs pour mon menu déroulant.Je retrouve un client directement grâce à son numéro de téléphone.J'enregistre les nouveaux clients avec leur limite de crédit.
+Mon FournisseurRepositoryIl s'occupe uniquement de la table fournisseurs :Je liste mes grossistes pour savoir chez qui j'achète mes marchandises.J'ajoute de nouveaux partenaires commerciaux dans le système
 
-public function getNom(): string
-{
-    return $this->nom;
-}
-
-Pourquoi j'ai pris la décision de supprimer et recréer tous mes tableaux :
-
-Pendant mes manipulations sur le terminal, je me suis retrouvé face à un blocage invisible : la base de données refusait mes nouvelles insertions à cause de conflits d'historiques. Pour assainir l'environnement de développement avant d'attaquer la Phase 2, j'ai volontairement intégré des clauses `DROP TABLE IF EXISTS ... CASCADE` au début de mes scripts pour les raisons suivantes :
-Élimination des résidus structurels :** Mes premiers essais contenaient de vieilles colonnes (comme `prix_vente`) qui n'étaient plus synchronisées avec notre nouvelle nomenclature officielle (`prix_vendeur`). Supprimer les tables a permis de nettoyer l'ancien squelette pour reconstruire à neuf.
-*   **Réinitialisation des compteurs automatiques (ID) :** Sous PostgreSQL et SQLite, les colonnes incrémentales (`SERIAL` et `AUTOINCREMENT`) gardent en mémoire les numéros des lignes supprimées. Cela provoquait des collisions de clés primaires lors de l'injection du jeu d'essai. La purge complète a remis tous les compteurs d'identifiants à zéro.
-*Désactivation temporaire des verrous relationnels :** En SQL, on ne peut pas modifier ou écraser une table parente si elle est liée à une table enfant par une clé étrangère. L'utilisation du mot-clé `CASCADE` a permis de briser proprement ces liaisons complexes pour réinjecter les données dans l'ordre parfait.
-
-
-
-
-Pour éviter de mélanger mon code PHP avec mon code SQL, j'ai créé trois fichiers différents. Chaque fichier s'occupe d'une seule table.
-
-ProduitRepository
-Il s'occupe uniquement de la table **produits** :
-
- Je calcul la valeur en argent de tout mon stock.
-
- Je compte combien de modèles différents je vends.
-
- J'affiche la liste de mes articles de A à Z.
-
- Je gère la barre de recherche et la création de nouveaux articles.
-
-### 2️⃣ Mon `ClientRepository`
-Il s'occupe uniquement de la table 
-
-clients
- Je liste tous mes acheteurs pour mon menu déroulant.
-
- Je retrouve un client directement grâce à son numéro de téléphone.
-
- J'enregistre les nouveaux clients avec leur limite de crédit.
-
- Mon FournisseurRepository
-Il s'occupe uniquement de la table 
-
-fournisseurs
- Je liste mes grossistes pour savoir chez qui j'achète mes marchandises.
-
- J'ajoute de nouveaux partenaires commerciaux dans le système.
-
-Pour m'éviter de répéter le même code PDO partout, j'ai écrit 4 fonctions magiques dans ma classe `Database`. Elles s'occupent de tout sécuriser et de tout exécuter à ma place :
-
-`query()`
-
- : Je l'utilise pour lire des données simples sans formulaire. Elle me renvoie soit une seule ligne (comme un total), soit toute la liste.
-
-`prepare()`
-
- : C'est le garde du corps. Elle nettoie mes données pour bloquer définitivement les pirates informatiques (les injections SQL).
-`executeQuery()`
-* : C'est le mélange entre sécurité et lecture. Je l'utilise pour chercher une information précise venant d'un formulaire (comme un numéro de téléphone).
-* **`executeUpdate()`** : Je l'utilise uniquement pour modifier la base de données (les `INSERT` et les `UPDATE`). Elle me renvoie le chiffre `1` pour me prouver que l'action a réussi.
-
-
-
-Ce que j'ai réellement modifié et mis en place :ProduitRepository.php : J'ai codé les méthodes pour mes statistiques (getValeurTotale, getTotalreference) et les fonctions pour lister mes produits (getAllProduit, chercherProduit). Pour que mon service fonctionne, j'ai rajouté la méthode findById() pour lire un article via son ID et la méthode decrementerStock() pour modifier l'inventaire en base.ClientRepository.php : J'ai bien rangé mon fichier dans le dossier src\Model\Repository pour que mes dossiers soient cohérents. J'ai ajouté la méthode findById() pour charger tout le profil d'un client et vérifier ses droits au crédit.FournisseurRepository.php : J'ai corrigé mes colonnes d'insertion. J'ai enlevé la colonne adresse qui n'existait pas dans ma base et je l'ai remplacée par les vrais attributs de ma table SQL : email et password.Les difficultés que j'ai rencontrées et comment je les ai résolues :Erreur de colonne inexistante : Au début, mon dépôt fournisseur plantait parce qu'il cherchait une colonne adresse. J'ai réglé le problème en alignant mes paramètres PHP avec les vraies colonnes email et password de ma base.Erreur de chemin PHP (Failed to open stream) : Mon script de test ne trouvait pas mes fichiers parce que je cherchais dans src/Repository/ au lieu de src/Model/Repository/. J'ai corrigé tous mes require_once et mes use pour que tout redevienne cohérent.
-
-Ce que j'ai réellement modifié et mis en place :src/Service/VenteService.php : J'ai fait le choix de tout regrouper dans un fichier unique pour que ça soit plus simple à gérer. J'y ai mis mes fonctions d'affichage (getListeClients, getListeProduits, getHistoriqueVentes) et ma grosse fonction transactionnelle validerVente().Sécurisation par transaction : Mon service gère maintenant le cycle complet de ma transaction avec l'objet PDO natif (beginTransaction, commit, rollBack) pour que mes données soient totalement protégées.Les difficultés que j'ai rencontrées et comment je les ai résolues :Ma mauvaise compréhension des Repositories : Au début, j'avais du mal à comprendre à quoi servaient les Repositories. J'ai compris que le Repository est juste un commis qui exécute le SQL sans réfléchir, et que mon Service est le cuisinier qui prend toutes les décisions métiers (les calculs et les vérifications).Erreur de stock insuffisant (disponible : 0, demandé : 2) : Mon premier test au terminal bloquait car il me disait que j'avais 0 produit en stock. J'ai résolu le bug en comprenant deux choses : ma classe Database renvoie des tableaux associatifs simples (j'ai donc manipulé $produit['quantite_stock'] au lieu d'un objet) et je devais utiliser le vrai ID de mon produit qui avait du stock en base.Bug sur lastInsertId() : Avec PostgreSQL, la récupération de l'ID de ma commande échouait. J'ai réglé ça en passant le nom exact de ma séquence de table (commandes_id_seq) à ma fonction PDO.Gestion du crédit et des dettes : J'ai relié le calcul des anciennes dettes de mon client (COALESCE(SUM(montant_restant), 0)) avec le montant de ma nouvelle vente. Si le total dépasse sa limite autorisée (comme les 150 000 F de mon client de test), la vente est bloquée. De plus, s'il y a un reste à payer, mon code crée automatiquement une ligne dans ma table dettes.
+ Les 4 fonctions de confort de ma classe DatabasePour m'éviter de répéter le même code PDO partout, j'ai écrit 4 fonctions magiques dans ma classe Database. Elles s'occupent de tout sécuriser et de tout exécuter à ma place :query() : Je l'utilise pour lire des données simples sans formulaire. Elle me renvoie soit une seule ligne comme un total, soit toute la liste.prepare() : C'est le garde du corps. Elle nettoie mes données pour bloquer définitivement les pirates informatiques comme les injections SQL.executeQuery() : C'est le mélange entre sécurité et lecture. Je l'utilise pour chercher une information précise venant d'un formulaire comme un numéro de téléphone.executeUpdate() : Je l'utilise uniquement pour modifier la base de données comme les INSERT et les UPDATE. Elle me renvoie le chiffre 1 pour me prouver que l'action a réussi.4.
+ 
+  Mon Journal de Développement (DEVLOG)Step 2.2 : Repositories et SQL SécuriséCe que j'ai réellement modifié et mis en place :ProduitRepository.php : J'ai codé les méthodes pour mes statistiques (getValeurTotale, getTotalreference) and les fonctions pour lister mes produits (getAllProduit, chercherProduit).
+   Pour que mon service fonctionne, j'ai rajouté la méthode findById() pour lire un article via son ID et la méthode decrementerStock() pour modifier l'inventaire en base.ClientRepository.php : J'ai bien rangé mon fichier dans le dossier src/Model/Repository pour que mes dossiers soient cohérents.
+    J'ai ajouté la méthode findById() pour charger tout le profil d'un client et vérifier ses droits au crédit.FournisseurRepository.php : J'ai corrigé mes colonnes d'insertion. J'ai enlevé la colonne adresse qui n'existait pas dans ma base et je l'ai remplacée par les vrais attributs de ma table SQL : email et password.Les difficultés que j'ai rencontrées et comment je les ai résolues :Erreur de colonne inexistante : Au début, mon dépôt fournisseur plantait parce qu'il cherchait une colonne adresse. 
+    J'ai réglé le problème en alignant mes paramètres PHP avec les vraies colonnes email et password de ma base.Erreur de chemin PHP (Failed to open stream) : Mon script de test ne trouvait pas mes fichiers parce que je cherchais dans src/Repository/ au lieu de src/Model/Repository/. J'ai corrigé tous mes require_once et mes use pour que tout redevienne cohérent. Service Métier Vente POS et Transaction SQLCe que j'ai réellement modifié et mis en place :src/Service/VenteService.php :
+     J'ai fait le choix de tout regrouper dans un fichier unique pour que ça soit plus simple à gérer. J'y ai mis mes fonctions d'affichage (getListeClients, getListeProduits, getHistoriqueVentes) et ma grosse fonction transactionnelle validerVente().Sécurisation par transaction : Mon service gère maintenant le cycle complet de ma transaction avec l'objet PDO natif (beginTransaction, commit, rollBack) pour que mes données soient totalement protégées.Les difficultés que j'ai rencontrées et comment je les ai résolues :Ma mauvaise compréhension des Repositories : Au début, j'avais du mal à comprendre à quoi servaient les Repositories. J'ai compris que le Repository est juste un commis qui exécute le SQL sans réfléchir, et que mon Service est le cuisinier qui prend toutes les décisions métiers comme les calculs et les vérifications.Erreur de stock insuffisant (disponible : 0, demandé : 2) : Mon premier test au terminal bloquait car il me disait que j'avais 0 produit en stock. J'ai résolu le bug en comprenant deux choses : ma classe Database renvoie des tableaux associatifs simples (j'ai donc manipulé la variable quantite_stock au lieu d'un objet) et je devais utiliser le vrai ID de mon produit qui avait du stock en base.Bug sur lastInsertId() : Avec PostgreSQL, la récupération de l'ID de ma commande échouait. J'ai réglé ça en passant le nom exact de ma séquence de table commandes_id_seq à ma fonction PDO.Gestion du crédit et des dettes : J'ai relié le calcul des anciennes dettes de mon client avec le montant de ma nouvelle vente. Si le total dépasse sa limite autorisée comme les 150 000 F de mon client de test, la vente est bloquée. De plus, s'il y a un reste à payer, mon code crée automatiquement une ligne dans ma table dettes.
+     
