@@ -115,6 +115,8 @@ INSERT INTO produits (nom, prix_achat, prix_vendeur, quantite_stock, id_fourniss
 ('Paquet de sucre 1kg', 1100, 1500, 200, 1),
 ('Sac de riz 50kg', 20000, 25000, 100, 1);
 UPDATE produits SET quantite_stock = 50 WHERE nom = 'Bidon d''huile 5L';
+UPDATE produits SET quantite_stock = 70 WHERE nom = 'Sac de riz 50kg';
+
 
 ALTER TABLE commandes 
 ADD CONSTRAINT check_mode_reglement 

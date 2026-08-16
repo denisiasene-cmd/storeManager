@@ -46,3 +46,4 @@ class ClientRepository
         return $this->database->executeQuery($sql, [':id' => $id], true);
     }
 }
+

@@ -50,16 +50,11 @@ class ProduitRepository
             ':id_fournisseur' => $data['id_fournisseur']
         ]);
     }
-
-   
    public function findById(int $id): array|bool
 {
     $sql = "SELECT id, nom, prix_vendeur, quantite_stock FROM produits WHERE id = :id LIMIT 1";
     return $this->database->executeQuery($sql, [':id' => $id], true);
 }
-
-
-   
     public function decrementerStock(int $id, int $quantite): bool
     {
         $sql = "UPDATE produits SET quantite_stock = quantite_stock - :quantite WHERE id = :id";
@@ -70,3 +65,4 @@ class ProduitRepository
         return $lignesAffectees > 0;
     }
 }
+
