@@ -1,40 +1,60 @@
 <?php
 
-class LigneApprovisionnement
+
+class LigneCommande
 {
-    private int $id;
     private int $quantite;
-    private float $prixAchat;
-    private Approvisionnement $approvisionnement;
+    private float $prixVendeur;
+    private Commande $commande;
     private Produit $produit;
 
     public function __construct(
-        Approvisionnement $approvisionnement,
-        Produit $produit,
-        int $id = 0,
-        int $quantite = 0,
-        float $prixAchat = 0
+        int $quantite,
+        float $prixVendeur,
+        Commande $commande,
+        Produit $produit
     ) {
-        $this->id = $id;
+        if ($quantite <= 0) {
+            throw new Exception("La quantité commandée doit être supérieure à 0.");
+        }
+
+        if ($prixVendeur <= 0) {
+            throw new Exception("Le prix vendeur doit être supérieur à 0.");
+        }
+
         $this->quantite = $quantite;
-        $this->prixAchat = $prixAchat;
-        $this->approvisionnement = $approvisionnement;
+        $this->prixVendeur = $prixVendeur;
+        $this->commande = $commande;
         $this->produit = $produit;
     }
 
-    public function getId(): int
+    public function getQuantite(): int
     {
-        return $this->id;
+        return $this->quantite;
     }
 
-    public function getPrixAchat(): float
+    public function setQuantite(int $quantite): void
     {
-        return $this->prixAchat;
+        $this->quantite = $quantite;
     }
 
-    public function setPrixAchat(float $prixAchat): void
+    public function getPrixVendeur(): float
     {
-        $this->prixAchat = $prixAchat;
+        return $this->prixVendeur;
     }
 
+    public function setPrixVendeur(float $prixVendeur): void
+    {
+        $this->prixVendeur = $prixVendeur;
+    }
+
+    public function getCommande(): Commande
+    {
+        return $this->commande;
+    }
+
+    public function getProduit(): Produit
+    {
+        return $this->produit;
+    }
 }
